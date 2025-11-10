@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniChat</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #4A90E2, #9013FE);
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header {
+      background: rgba(0,0,0,0.2);
+      text-align: center;
+      padding: 10px;
+      font-size: 1.3em;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .msg {
+      background: rgba(255,255,255,0.2);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin: 8px 0;
+      max-width: 70%;
+      word-wrap: break-word;
+    }
+
+    .msg.you {
+      background: rgba(0,0,0,0.3);
+      align-self: flex-end;
+    }
+
+    .sender {
+      font-size: 0.8em;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+
+    footer {
+      display: flex;
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1em;
+    }
+
+    button {
+      background: #fff;
+      color: #4A90E2;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <header>💬 MiniChat</header>
+
+  <div id="messages"></div>
+
+  <footer>
+    <input id="msgInput" type="text" placeholder="Mesaj yaz..." />
+    <button onclick="sendMessage()">Gönder</button>
+  </footer>
+
+  <script>
+    const user = localStorage.getItem("username") || prompt("Kullanıcı adın:");
+    localStorage.setItem("username", user);
+
+    const messagesDiv = document.getElementById("messages");
+    const input = document.getElementById("msgInput");
+
+    function loadMessages() {
+      const data = JSON.parse(localStorage.getItem("messages") || "[]");
+      messagesDiv.innerHTML = "";
+      data.forEach(m => addMessage(m.text, m.sender));
+    }
+
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("msg");
+      if (sender === user) msg.classList.add("you");
+      msg.innerHTML = `<div class="sender">${sender}</div>${text}`;
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      const data = JSON.parse(localStorage.getItem("messages") || "[]");
+      data.push({ text, sender: user });
+      localStorage.setItem("messages", JSON.stringify(data));
+      input.value = "";
+      loadMessages();
+    }
+
+    loadMessages();
+  </script>
+</body>
+</html>
